@@ -1,65 +1,106 @@
-import Image from "next/image";
+'use client'
+import { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import Link from 'next/link'
+import { CalendarDays, Settings, ChevronRight } from 'lucide-react'
+import BottomNav from '@/components/layout/BottomNav'
+import GreetingHeader from '@/components/dashboard/GreetingHeader'
+import TodaySummary from '@/components/dashboard/TodaySummary'
+import EntrenamientoCard from '@/components/dashboard/EntrenamientoCard'
+import ComidaCard from '@/components/dashboard/ComidaCard'
+import FumarCard from '@/components/dashboard/FumarCard'
+import UnasCard from '@/components/dashboard/UnasCard'
+import SkeletonCard from '@/components/dashboard/SkeletonCard'
 
-export default function Home() {
+const STAGGER = 0.07
+
+function CardWrapper({ children, index }: { children: React.ReactNode; index: number }) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * STAGGER, duration: 0.35, ease: 'easeOut' }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+export default function DashboardPage() {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-lg mx-auto px-4 pb-24 space-y-4">
+        {/* Greeting */}
+        <GreetingHeader />
+
+        {/* Quick access to historial + ajustes */}
+        <div className="flex gap-2 -mt-2">
+          <Link href="/historial" className="flex-1">
+            <motion.div
+              whileTap={{ scale: 0.96 }}
+              className="flex items-center gap-2 bg-white rounded-2xl border border-gray-100 shadow-sm px-4 py-3"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <CalendarDays size={16} className="text-indigo-400" />
+              <span className="text-sm font-semibold text-gray-700">Ver historial</span>
+              <ChevronRight size={14} className="text-gray-300 ml-auto" />
+            </motion.div>
+          </Link>
+          <Link href="/ajustes">
+            <motion.div
+              whileTap={{ scale: 0.96 }}
+              className="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 py-3 flex items-center justify-center"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              <Settings size={18} className="text-gray-400" />
+            </motion.div>
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Quick summary row */}
+        {mounted ? (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <TodaySummary />
+          </motion.div>
+        ) : (
+          <div className="flex gap-2">
+            {[0, 1, 2, 3].map(i => (
+              <div key={i} className="flex-1 h-16 rounded-2xl bg-gray-100 animate-pulse" />
+            ))}
+          </div>
+        )}
+
+        {/* Section label */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="text-xs font-bold text-gray-400 uppercase tracking-widest px-1 pt-1"
+        >
+          Hábitos de hoy
+        </motion.p>
+
+        {/* Habit cards */}
+        {mounted ? (
+          <>
+            <CardWrapper index={0}><EntrenamientoCard /></CardWrapper>
+            <CardWrapper index={1}><ComidaCard /></CardWrapper>
+            <CardWrapper index={2}><FumarCard /></CardWrapper>
+            <CardWrapper index={3}><UnasCard /></CardWrapper>
+          </>
+        ) : (
+          <>
+            {[0, 1, 2, 3].map(i => <SkeletonCard key={i} />)}
+          </>
+        )}
+      </div>
+
+      <BottomNav />
     </div>
-  );
+  )
 }

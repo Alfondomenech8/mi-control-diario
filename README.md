@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mi Control Diario
 
-## Getting Started
+App personal de seguimiento de hábitos diarios. Optimizada para iPhone, funciona como PWA.
 
-First, run the development server:
+## Hábitos que controla
+
+- **Entrenamiento** — Plan de entrenamiento desde Excel, seguimiento de series y peso
+- **Comida** — Registro de 5 comidas diarias con calidad, agua y peso
+- **Fumar** — Calendario de pastillas para dejar de fumar + registro de cigarros
+- **Uñas** — Seguimiento del hábito de morderse las uñas con racha y calendario
+
+## Tecnología
+
+- Next.js 16 + TypeScript
+- Tailwind CSS v3
+- Zustand (estado + persistencia localStorage)
+- Framer Motion (animaciones)
+- PWA (instalable en iPhone)
+- 100% cliente — sin backend, sin base de datos, sin costes
+
+## Instalación local
 
 ```bash
+# Clonar el repositorio
+git clone https://github.com/TU-USUARIO/mi-control-diario.git
+cd mi-control-diario
+
+# Instalar dependencias
+npm install
+
+# Ejecutar en desarrollo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Abre http://localhost:3000
+
+# Build de producción
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Despliegue en Vercel (GRATIS)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Opción A — GitHub + Vercel (recomendado)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Crear repositorio en GitHub**
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git branch -M main
+   git remote add origin https://github.com/TU-USUARIO/mi-control-diario.git
+   git push -u origin main
+   ```
 
-## Learn More
+2. **Conectar con Vercel**
+   - Ve a [vercel.com](https://vercel.com) → Sign up con GitHub (gratis)
+   - Click "New Project"
+   - Importa tu repositorio `mi-control-diario`
+   - Deja toda la configuración por defecto (Vercel detecta Next.js automáticamente)
+   - Click "Deploy"
+   - En 2 minutos tendrás tu URL: `https://mi-control-diario.vercel.app`
 
-To learn more about Next.js, take a look at the following resources:
+3. **Actualizaciones futuras**
+   ```bash
+   git add .
+   git commit -m "Update"
+   git push
+   # Vercel despliega automáticamente
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Opción B — Vercel CLI
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install -g vercel
+vercel login
+vercel --prod
+```
 
-## Deploy on Vercel
+## Instalar en iPhone como app
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Abre la URL de tu app en **Safari** (no Chrome)
+2. Toca el icono de **Compartir** (cuadrado con flecha hacia arriba)
+3. Scroll hasta encontrar **"Añadir a pantalla de inicio"**
+4. Ponle el nombre que quieras y toca **"Añadir"**
+5. La app aparece en tu pantalla de inicio y abre en pantalla completa
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Backup de datos
+
+Todos los datos se guardan en localStorage del dispositivo.
+
+- **Exportar**: Ajustes → Exportar backup → se descarga un archivo `.json`
+- **Importar**: Ajustes → Restaurar backup → selecciona tu archivo `.json`
+- **Backup automático**: Los datos persisten entre sesiones automáticamente
+
+## Estructura del proyecto
+
+```
+app/
+  page.tsx              # Dashboard
+  entrenamiento/        # Tracker de entrenamientos
+  comida/               # Registro de nutrición
+  fumar/                # Tratamiento para dejar de fumar
+  unas/                 # Hábito de morderse las uñas
+  historial/            # Vista de días anteriores
+  ajustes/              # Configuración y backup
+components/
+  dashboard/            # Tarjetas del dashboard
+  entrenamiento/        # Componentes de entrenamiento
+  comida/               # Componentes de comida
+  fumar/                # Componentes de fumar
+  unas/                 # Componentes de uñas
+  layout/               # AppShell + BottomNav
+store/
+  workoutStore.ts       # Estado de entrenamiento (Zustand)
+  foodStore.ts          # Estado de comida (Zustand)
+  smokingStore.ts       # Estado de fumar (Zustand)
+  nailStore.ts          # Estado de uñas (Zustand)
+lib/
+  utils.ts              # Utilidades
+  backup.ts             # Export/import de datos
+  excelParser.ts        # Parser de Excel
+public/
+  manifest.json         # PWA manifest
+  sw.js                 # Service worker
+  icons/                # Iconos de la app
+```
+
+## Datos e historial
+
+Cada hábito guarda un registro por fecha. Ve a **Historial** para navegar por días anteriores.
+
+## Licencia
+
+Uso personal. Sin licencia comercial.
